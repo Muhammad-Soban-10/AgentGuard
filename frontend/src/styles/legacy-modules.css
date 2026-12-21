@@ -1,0 +1,323 @@
+/*
+ * Token-based styling for the five module views written before the design
+ * system existed (prompt/RAG, tool authorization, approvals, investigation,
+ * policy administration).
+ *
+ * Their markup and behaviour - and their tests - are unchanged; only their
+ * appearance moves onto the token layer. That is the point of this file: it
+ * lets the whole application share one theme, honour light/dark and meet
+ * §6.6's "no hard-coded styling" rule without rewriting five tested,
+ * working views in the same pass that introduced the design system.
+ *
+ * Nothing here contains a literal colour. New views should use the shared
+ * primitives directly rather than adding classes to this file.
+ */
+
+/* --- shared panel/section rhythm ------------------------------------------- */
+
+.prompt-rag,
+.tool-auth,
+.approval,
+.investigation,
+.policy-admin {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.prompt-rag-report,
+.tool-auth-panel,
+.approval-panel,
+.investigation-panel,
+.policy-admin-panel {
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.prompt-rag h2,
+.tool-auth h2,
+.approval h2,
+.investigation h2,
+.policy-admin h2 {
+  font-size: var(--text-md);
+}
+
+.prompt-rag h3,
+.tool-auth h3,
+.approval h3,
+.investigation h3,
+.policy-admin h3 {
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+}
+
+/* --- forms ------------------------------------------------------------------ */
+
+.prompt-rag-form,
+.tool-auth-form,
+.approval-form,
+.policy-admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.prompt-rag-form label,
+.tool-auth-form label,
+.approval-form label,
+.policy-admin-form label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  font-weight: var(--weight-medium);
+}
+
+.prompt-rag-form textarea,
+.tool-auth-form textarea,
+.policy-admin-form textarea {
+  min-height: 96px;
+  resize: vertical;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.prompt-rag-form button,
+.tool-auth-form button,
+.approval-form button,
+.policy-admin-form button,
+.investigation-actions button,
+.policy-admin-actions button,
+.approval-decision-buttons button {
+  align-self: flex-start;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-overlay);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.prompt-rag-form button[type="submit"],
+.tool-auth-form button[type="submit"],
+.policy-admin-form button[type="submit"] {
+  background: var(--brand-accent);
+  border-color: var(--brand-accent);
+  color: var(--brand-accent-contrast);
+}
+
+.prompt-rag-form button:hover:not(:disabled),
+.tool-auth-form button:hover:not(:disabled),
+.approval-form button:hover:not(:disabled),
+.policy-admin-form button:hover:not(:disabled),
+.investigation-actions button:hover:not(:disabled),
+.policy-admin-actions button:hover:not(:disabled),
+.approval-decision-buttons button:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+/* --- grouped action rows ----------------------------------------------------- */
+
+.investigation-actions,
+.policy-admin-actions,
+.approval-decision-buttons {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* --- chunk editor (prompt/RAG) ----------------------------------------------- */
+
+.prompt-rag-chunks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+
+.prompt-rag-chunk {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.prompt-rag-chunk:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+/* --- result tables ------------------------------------------------------------ */
+
+.prompt-rag-report table,
+.investigation-coverage-table,
+.tool-auth-outcome table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.prompt-rag-report th,
+.prompt-rag-report td,
+.investigation-coverage-table th,
+.investigation-coverage-table td,
+.tool-auth-outcome th,
+.tool-auth-outcome td {
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+
+.prompt-rag-report th,
+.investigation-coverage-table th,
+.tool-auth-outcome th {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  font-weight: var(--weight-semibold);
+}
+
+/* Outcome emphasis. Always accompanied by the outcome's own text in the row,
+   so colour reinforces rather than carries the meaning (WCAG 1.4.1). */
+.prompt-rag-report tr.action-block,
+.prompt-rag-report tr.action-isolate {
+  background: var(--state-danger-surface);
+}
+
+.prompt-rag-report tr.action-redact,
+.prompt-rag-report tr.action-convert_to_data_only {
+  background: var(--state-warning-surface);
+}
+
+.prompt-rag-report pre,
+.tool-auth-outcome pre,
+.policy-admin-version-detail pre {
+  margin: 0;
+  padding: var(--space-4);
+  background: var(--surface-sunken);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+/* --- risk emphasis ------------------------------------------------------------ */
+
+.risk-high {
+  color: var(--state-danger);
+  font-weight: var(--weight-semibold);
+}
+
+.risk-medium {
+  color: var(--state-warning);
+  font-weight: var(--weight-semibold);
+}
+
+.risk-low {
+  color: var(--state-success);
+  font-weight: var(--weight-semibold);
+}
+
+/* --- lists -------------------------------------------------------------------- */
+
+.approval-queue-list,
+.investigation-finding-list,
+.investigation-note-list,
+.investigation-export-list,
+.policy-admin-version-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.approval-queue-list > li,
+.investigation-finding-list > li,
+.investigation-note-list > li,
+.investigation-export-list > li,
+.policy-admin-version-list > li {
+  padding: var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* --- dashboard stat list (investigation) --------------------------------------- */
+
+.investigation-dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.investigation-dashboard-stats dt {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.investigation-dashboard-stats dd {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+}
+
+/* --- preview / alert blocks ------------------------------------------------------ */
+
+.approval-preview,
+.tool-auth-alert {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-sunken);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.tool-auth-alert {
+  border-color: var(--state-warning);
+  background: var(--state-warning-surface);
+}
+
+.policy-admin-version-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+@media (max-width: 720px) {
+  .prompt-rag-report,
+  .tool-auth-panel,
+  .approval-panel,
+  .investigation-panel,
+  .policy-admin-panel {
+    padding: var(--space-4);
+  }
+}

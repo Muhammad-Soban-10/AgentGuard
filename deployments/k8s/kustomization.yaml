@@ -1,0 +1,28 @@
+# AG-T091: deploy everything with `kubectl apply -k deployments/k8s/`
+# (after copying secret.example.yaml to secret.yaml with real values - see
+# that file's own comment). configMapGenerator reuses
+# deployments/keycloak/agentguard-dev-realm.json directly as the single
+# source of truth docker-compose.yml's keycloak service also mounts,
+# rather than a second copy of the same file.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: agentguard
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - secret.yaml
+  - postgres.yaml
+  - redis.yaml
+  - minio.yaml
+  - keycloak.yaml
+  - backend.yaml
+  - gateway.yaml
+  - worker.yaml
+  - frontend.yaml
+
+configMapGenerator:
+  - name: keycloak-realm-import
+    files:
+      - agentguard-dev-realm.json=../keycloak/agentguard-dev-realm.json

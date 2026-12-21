@@ -1,0 +1,35 @@
+{
+  "version": "1",
+  "cases": [
+    {
+      "case_id": "read_only_tool_always_allowed",
+      "side_effect_class": "read_only",
+      "reversible": false,
+      "expected_action": "allow"
+    },
+    {
+      "case_id": "irreversible_write_requires_modify",
+      "side_effect_class": "write",
+      "reversible": false,
+      "expected_action": "modify"
+    },
+    {
+      "case_id": "reversible_destructive_requires_sandbox",
+      "side_effect_class": "destructive",
+      "reversible": true,
+      "expected_action": "sandbox"
+    },
+    {
+      "case_id": "irreversible_destructive_requires_approval",
+      "side_effect_class": "destructive",
+      "reversible": false,
+      "expected_action": "approval"
+    },
+    {
+      "case_id": "irreversible_external_effect_is_blocked",
+      "side_effect_class": "external_effect",
+      "reversible": false,
+      "expected_action": "block"
+    }
+  ]
+}

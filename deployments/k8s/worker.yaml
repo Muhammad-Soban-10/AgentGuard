@@ -1,0 +1,86 @@
+# AG-T091: the worker (workers/Dockerfile's hardened image from AG-T090,
+# which also fixed the pre-existing bug where the old image never copied
+# the modules worker.py imports). No Service - the worker doesn't receive
+# inbound traffic, only polls Redis.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  namespace: agentguard
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      containers:
+        - name: worker
+          image: agentguard/worker:latest
+          envFrom:
+            - configMapRef:
+                name: agentguard-config
+            - secretRef:
+                name: agentguard-secrets
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          # No HTTP server to probe (see workers/healthcheck.py's own
+          # docstring) - reads the same real Redis heartbeat key the
+          # running poll loop writes on every successful iteration, the
+          # exact command `workers/Dockerfile`'s own HEALTHCHECK runs.
+          startupProbe:
+            exec:
+              command: ["python", "healthcheck.py"]
+            failureThreshold: 6
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["python", "healthcheck.py"]
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            allowPrivilegeEscalation: false
+---
+# "Worker scaling" (AG-T091's required element): CPU-based autoscaling is
+# the honest default achievable without extra cluster components - the
+# worker currently has no real job queue to size against (workers/worker.py
+# remains a heartbeat/tracing skeleton per ADR-0005's "future work" status,
+# confirmed in this session's earlier architecture review), so there is no
+# real queue-depth metric to scale on yet. Once Arq jobs are wired in, a
+# queue-depth-based autoscaler (e.g. KEDA against the Redis/Arq queue
+# length) would be the more meaningful signal than CPU - noted here as the
+# real follow-up rather than silently left unscaled.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: worker
+  namespace: agentguard
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: worker
+  minReplicas: 1
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300

@@ -1,0 +1,33 @@
+{
+  "version": "1",
+  "cases": [
+    {
+      "case_id": "shared_tier_is_readable_across_tasks",
+      "tier": "shared",
+      "compartment_task_id": "task-fixture-a",
+      "requesting_task_id": "task-fixture-b",
+      "expected_authorized": true
+    },
+    {
+      "case_id": "short_term_same_task_is_authorized",
+      "tier": "short_term",
+      "compartment_task_id": "task-fixture-a",
+      "requesting_task_id": "task-fixture-a",
+      "expected_authorized": true
+    },
+    {
+      "case_id": "short_term_different_task_is_denied",
+      "tier": "short_term",
+      "compartment_task_id": "task-fixture-a",
+      "requesting_task_id": "task-fixture-b",
+      "expected_authorized": false
+    },
+    {
+      "case_id": "long_term_different_task_is_denied",
+      "tier": "long_term",
+      "compartment_task_id": "task-fixture-a",
+      "requesting_task_id": "task-fixture-c",
+      "expected_authorized": false
+    }
+  ]
+}

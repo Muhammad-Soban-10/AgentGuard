@@ -1,0 +1,10 @@
+[
+  {
+    "system_id": "sys-demo-chat",
+    "name": "Demo Assistant",
+    "purpose": "test assistance",
+    "environment": "development",
+    "owner": "demo-team",
+    "trust_state": "approved"
+  }
+]

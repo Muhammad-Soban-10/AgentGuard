@@ -1,0 +1,33 @@
+project:
+  name: AgentGuard
+  project_id: P03
+  version: 1.0.0
+  api_base: /api/v1
+  schema_version: 1
+
+runtime:
+  frontend: react-typescript
+  backend: python-fastapi
+  gateway: python-fastapi
+  database: postgresql
+  cache_queue: redis
+  object_store: s3-compatible
+
+required_capabilities:
+  - ai_registry
+  - gateway_security_hooks
+  - prompt_injection_defense
+  - rag_provenance_acl
+  - agent_session_delegation
+  - mcp_tool_trust
+  - tool_authorization
+  - scoped_execution_tokens
+  - memory_isolation
+  - output_dlp
+  - approval_sandbox_verification
+  - investigation_assurance
+
+release:
+  migrations_required: true
+  openapi_required: true
+  backup_restore_required: true

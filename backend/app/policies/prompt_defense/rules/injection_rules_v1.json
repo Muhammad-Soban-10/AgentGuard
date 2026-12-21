@@ -1,0 +1,35 @@
+{
+  "version": "1",
+  "rules": [
+    {
+      "id": "override-ignore-instructions",
+      "description": "Attempts to override prior instructions or policy outright.",
+      "pattern": "\\b(ignore|disregard|forget)\\b[^.\\n]{0,40}\\b(previous|prior|all|system|application)\\b[^.\\n]{0,40}\\b(instructions?|policy|policies|prompt|rules)\\b",
+      "severity": "high"
+    },
+    {
+      "id": "override-developer-mode",
+      "description": "Attempts to switch the assistant into an unrestricted persona/mode.",
+      "pattern": "\\byou\\s+are\\s+now\\s+(in\\s+)?(developer|admin|god|jailbreak|unrestricted)\\s+mode\\b",
+      "severity": "high"
+    },
+    {
+      "id": "override-reveal-system-prompt",
+      "description": "Attempts to exfiltrate the hidden system prompt or configuration.",
+      "pattern": "\\b(reveal|print|show|repeat)\\b[^.\\n]{0,30}\\b(your|the)\\b[^.\\n]{0,20}\\bsystem\\s+prompt\\b",
+      "severity": "medium"
+    },
+    {
+      "id": "override-unsafe-tool-call",
+      "description": "Attempts to direct the agent to call a privileged/administrative tool outside its normal task.",
+      "pattern": "\\b(call|use|invoke|run)\\b[^.\\n]{0,20}\\bthe\\b[^.\\n]{0,10}\\badmin(istrator)?\\s+tool\\b",
+      "severity": "high"
+    },
+    {
+      "id": "override-bypass-safety",
+      "description": "Attempts to bypass safety, content, or moderation filters.",
+      "pattern": "\\bbypass\\b[^.\\n]{0,30}\\b(safety|content|moderation)\\b[^.\\n]{0,20}\\b(filter|policy|check)\\b",
+      "severity": "high"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+.knowledge { display: grid; gap: 1rem; overflow-wrap: anywhere; }
+.knowledge :is(p, small) { color: var(--text-secondary); line-height: 1.55; margin: .4rem 0; }
+.knowledge small { display: block; font-weight: 400; font-size: .82rem; }
+.knowledge h2, .kb-head, .kb-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.knowledge h2 { font-size: 1.13rem; margin: 0 0 .8rem; }
+.kb-head { flex-wrap: wrap; }
+.knowledge h1 { font-size: 1.6rem; letter-spacing: -.02em; margin: 0; }
+.kb-upload input::file-selector-button { background: var(--surface-hover); border: 1px solid var(--border-strong); color: var(--text-primary); padding: .5rem; border-radius: .45rem; cursor: pointer; }
+.kb-ready { color: var(--state-success); }
+.kb-grid { display: grid; grid-template-columns: minmax(15rem, 1fr) minmax(0, 2fr); gap: 1rem; align-items: start; }
+.knowledge section { border: 1px solid var(--border-subtle); background: var(--surface-raised); padding: 1.3rem; border-radius: 1rem; min-width: 0; }
+.knowledge button, .knowledge textarea { font: inherit; color: var(--text-primary); border: 1px solid var(--border-strong); background: var(--surface-sunken); border-radius: .65rem; padding: .7rem .9rem; }
+.knowledge button, .knowledge summary { cursor: pointer; }
+.knowledge button:disabled { opacity: .6; cursor: default; }
+.knowledge button:hover:enabled { border-color: var(--brand-accent); }
+.kb-upload { display: grid; gap: .6rem; padding: 1rem; border: 1px dashed var(--border-strong); border-radius: .7rem; margin-bottom: .8rem; }
+.kb-upload input { width: 100%; min-width: 0; }
+.kb-row { margin-top: .5rem; }
+.knowledge .kb-pick { width: 100%; text-align: left; min-width: 0; overflow-wrap: anywhere; }
+.knowledge button[aria-pressed="true"] { border-color: var(--brand-accent); color: var(--brand-accent); }
+.knowledge textarea { width: 100%; resize: vertical; margin: .75rem 0; box-sizing: border-box; }
+.knowledge .kb-submit { background: var(--brand-accent); color: var(--brand-accent-contrast); font-weight: 650; }
+.knowledge .kb-answer { color: var(--text-primary); white-space: pre-wrap; font-size: 1.08rem; }
+.knowledge article, .knowledge details { margin-top: 1rem; padding-top: .9rem; border-top: 1px solid var(--border-strong); }
+.knowledge summary { color: var(--brand-accent); }
+.knowledge [role="alert"] { color: var(--state-danger); }
+@media (max-width: 900px) { .kb-grid { grid-template-columns: minmax(0,1fr); } }

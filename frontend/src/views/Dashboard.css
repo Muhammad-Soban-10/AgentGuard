@@ -1,0 +1,172 @@
+/* Dashboard-specific styles. Tokens only. */
+
+.dashboard__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+/* --- stat tiles ----------------------------------------------------------- */
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-top: 3px solid var(--state-neutral);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color var(--motion-fast) var(--easing-standard);
+}
+
+.stat:hover {
+  background: var(--surface-hover);
+}
+
+.stat--success {
+  border-top-color: var(--state-success);
+}
+.stat--warning {
+  border-top-color: var(--state-warning);
+}
+.stat--danger {
+  border-top-color: var(--state-danger);
+}
+
+.stat__label {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  font-weight: var(--weight-medium);
+}
+
+.stat__value {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  line-height: 1.1;
+}
+
+.stat__window,
+.stat__footnote {
+  font-size: var(--text-xs);
+}
+
+/* --- bar chart ------------------------------------------------------------ */
+
+.bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.bars__row {
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) minmax(80px, 3fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  color: inherit;
+  font-size: var(--text-sm);
+}
+
+.bars__row:hover {
+  background: var(--surface-hover);
+}
+
+.bars__label {
+  text-transform: capitalize;
+  color: var(--text-secondary);
+}
+
+.bars__track {
+  height: 10px;
+  background: var(--surface-sunken);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.bars__fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--chart-cyan);
+}
+
+.bars__fill--info {
+  background: var(--state-info);
+}
+.bars__fill--success {
+  background: var(--state-success);
+}
+.bars__fill--warning {
+  background: var(--state-warning);
+}
+.bars__fill--danger {
+  background: var(--state-danger);
+}
+
+.bars__value {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-semibold);
+}
+
+/* --- coverage meters ------------------------------------------------------- */
+
+.coverage {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.coverage__head {
+  margin-bottom: var(--space-1);
+}
+
+.coverage__name {
+  font-size: var(--text-sm);
+  text-transform: capitalize;
+  color: var(--text-secondary);
+}
+
+.coverage__bar {
+  height: 8px;
+  background: var(--surface-sunken);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.coverage__bar span {
+  display: block;
+  height: 100%;
+  background: var(--chart-violet);
+  border-radius: var(--radius-pill);
+}
+
+@media (max-width: 720px) {
+  .bars__row {
+    grid-template-columns: 1fr auto;
+  }
+
+  .bars__track {
+    display: none;
+  }
+}
+
+.stat, .dashboard__row > .card {
+  background: linear-gradient(155deg, var(--surface-overlay), var(--surface-raised) 65%);
+  box-shadow: inset 0 1px var(--border-strong), inset 0 -2px var(--surface-sunken), var(--shadow-md);
+}
+.stat:active { box-shadow: inset 0 2px 5px var(--surface-sunken); }
+.bars__track, .coverage__bar { box-shadow: inset 0 2px 3px var(--border-strong); }
+.bars__fill, .coverage__bar span { background-image: linear-gradient(transparent, var(--surface-sunken) 220%); }

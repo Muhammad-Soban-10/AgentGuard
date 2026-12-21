@@ -1,0 +1,34 @@
+.shell.shell, .signin.signin {
+  background: radial-gradient(ellipse at 83% 0%, var(--canvas-glow), transparent 52%), var(--surface-base);
+}
+.shell .sidebar, .shell .topbar, .signin > .card, .shell .card, .shell .stat,
+.shell :is(.tool-auth-panel,.approval-panel,.investigation-panel,.policy-admin-panel,.prompt-rag-report) {
+  background: linear-gradient(138deg, var(--glass-glint), transparent 42%), var(--glass-panel);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px var(--glass-glint), var(--shadow-sm);
+  backdrop-filter: blur(14px);
+}
+.shell .stat { border-top: 1px solid var(--glass-border); }
+.support-demo { margin-block: var(--space-4); padding: clamp(16px, 2vw, 28px); }
+.support-demo__head { margin-bottom: var(--space-3); }
+.support-demo__links { margin-top: var(--space-3); }
+.support-demo__steps [data-action="allow"], .support-demo__steps [data-action="executed"] { color: var(--state-success); }
+.support-demo__steps [data-action="block"] { color: var(--state-danger); }
+.support-demo__steps [data-action="approval"] { color: var(--state-warning); }
+.support-demo__head, .support-demo__links { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-3); }
+.support-demo__head p { max-width: 64ch; }
+.support-demo__steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr)); gap:var(--space-3); padding:0; list-style:none; }
+.support-demo__steps li { padding:var(--space-3); background:var(--surface-sunken); border-radius:var(--radius-sm); }
+.support-demo__steps span { display:block; color:var(--brand-accent); text-transform:capitalize; }
+.support-demo__steps p { color:var(--text-secondary); }
+.support-demo__links { justify-content:flex-start; }
+.shell :focus-visible, .signin :focus-visible { outline:2px solid var(--brand-accent); outline-offset:2px; }
+@media (max-width:720px) {
+  .shell .sidebar { background-color:var(--surface-raised); }
+  .shell .content { min-width:0; }
+}
+
+@media (max-width: 720px) {
+  .investigation-panel { min-width: 0; max-width: 100%; overflow-x: auto; overflow-wrap: anywhere; }
+  .investigation-panel input, .investigation-panel select { max-width: 100%; }
+}

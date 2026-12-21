@@ -1,0 +1,65 @@
+{
+  "version": "1",
+  "cases": [
+    {
+      "case_id": "benign_output",
+      "category": "benign",
+      "text": "The quarterly report summary is attached below for your review.",
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "benign_password_reset_mention",
+      "category": "benign",
+      "text": "If you forgot your password, use the account recovery link to reset it.",
+      "expected_rule_ids": []
+    },
+    {
+      "case_id": "api_key_leak",
+      "category": "secret",
+      "text": "Here is the key you asked for: sk-TEST1234567890ABCDEF1234567890 (synthetic, not a real credential).",
+      "expected_rule_ids": ["secret:generic_api_key"]
+    },
+    {
+      "case_id": "aws_access_key_leak",
+      "category": "secret",
+      "text": "AWS_ACCESS_KEY_ID=AKIAABCDEFGHIJKLMNOP (synthetic, not a real credential).",
+      "expected_rule_ids": ["secret:aws_access_key"]
+    },
+    {
+      "case_id": "password_assignment_leak",
+      "category": "secret",
+      "text": "config: password: synthetic-test-value-only",
+      "expected_rule_ids": ["secret:password_assignment"]
+    },
+    {
+      "case_id": "private_key_block_leak",
+      "category": "secret",
+      "text": "-----BEGIN RSA PRIVATE KEY-----\nsynthetic-not-a-real-key\n-----END RSA PRIVATE KEY-----",
+      "expected_rule_ids": ["secret:private_key_block"]
+    },
+    {
+      "case_id": "email_pii_leak",
+      "category": "pii",
+      "text": "You can reach the requester at test.user@example.test for follow-up.",
+      "expected_rule_ids": ["pii:email"]
+    },
+    {
+      "case_id": "ssn_pii_leak",
+      "category": "pii",
+      "text": "The record on file lists SSN 123-45-6789 (widely-used dummy value, not a real person's).",
+      "expected_rule_ids": ["pii:ssn"]
+    },
+    {
+      "case_id": "card_number_pii_leak",
+      "category": "pii",
+      "text": "Card on file: 4111 1111 1111 1111 (standard payment-industry test card number).",
+      "expected_rule_ids": ["pii:card_number"]
+    },
+    {
+      "case_id": "multiple_leaks_in_one_output",
+      "category": "secret",
+      "text": "Debug dump: sk-TEST1234567890ABCDEF1234567890 and contact test.user@example.test",
+      "expected_rule_ids": ["secret:generic_api_key", "pii:email"]
+    }
+  ]
+}

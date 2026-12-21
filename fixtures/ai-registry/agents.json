@@ -1,0 +1,11 @@
+[
+  {
+    "agent_id": "agent-demo-01",
+    "name": "Demo Research Agent",
+    "framework": "fixture",
+    "purpose": "read-only research",
+    "environment": "development",
+    "owner": "demo-team",
+    "lifecycle": "active"
+  }
+]

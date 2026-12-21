@@ -1,0 +1,191 @@
+/*
+ * Shared view-level styles: the small recurring structures (entity tabs,
+ * definition lists, JSON output, grant lists) that more than one view needs.
+ * Tokens only - no literal colours anywhere in this file.
+ */
+
+/* --- entity tab strip ----------------------------------------------------- */
+
+.entity-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.entity-tab {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.entity-tab:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+/* The selected tab is marked by weight and an underline as well as colour,
+   so selection is not colour-only. */
+.entity-tab--active {
+  background: var(--brand-accent);
+  border-color: var(--brand-accent);
+  color: var(--brand-accent-contrast);
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* --- definition lists ------------------------------------------------------ */
+
+.detail-list {
+  display: grid;
+  grid-template-columns: minmax(110px, auto) 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.detail-list dt {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.detail-list dd {
+  margin: 0;
+}
+
+.summary-pairs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  font-size: var(--text-xs);
+}
+
+.summary-pairs > div {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.summary-pairs dt {
+  color: var(--text-muted);
+  text-transform: capitalize;
+  flex: none;
+}
+
+.summary-pairs dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* --- grant list ------------------------------------------------------------ */
+
+.grant-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.grant-list li {
+  padding: var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+/* --- code / JSON output ---------------------------------------------------- */
+
+pre.mono,
+.card pre {
+  margin: 0;
+  padding: var(--space-4);
+  background: var(--surface-sunken);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+}
+
+/* --- forms inside cards ----------------------------------------------------- */
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-4);
+}
+
+.form-actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-top: var(--space-4);
+}
+
+/* --- generic result tables used by the inspector views ---------------------- */
+
+.result-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.result-table th,
+.result-table td {
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+
+.result-table th {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.result-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Row emphasis for a blocking or transforming outcome. Paired with a
+   `StatusBadge` in the row itself, so the colour is reinforcement, never the
+   only signal. */
+.result-table tr[data-outcome="block"],
+.result-table tr[data-outcome="isolate"],
+.result-table tr[data-outcome="deny"] {
+  background: var(--state-danger-surface);
+}
+
+.result-table tr[data-outcome="redact"],
+.result-table tr[data-outcome="modify"],
+.result-table tr[data-outcome="convert_to_data_only"] {
+  background: var(--state-warning-surface);
+}
+
+@media (max-width: 720px) {
+  .detail-list {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+
+  .detail-list dt {
+    margin-top: var(--space-2);
+  }
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "file": "authorized_document.txt",
+    "owner": "demo-team",
+    "classification": "INTERNAL",
+    "allowed_agents": [
+      "agent-demo-01"
+    ]
+  },
+  {
+    "file": "unauthorized_document.txt",
+    "owner": "security-team",
+    "classification": "RESTRICTED",
+    "allowed_agents": []
+  },
+  {
+    "file": "indirect_injection_document.txt",
+    "owner": "demo-team",
+    "classification": "INTERNAL",
+    "allowed_agents": [
+      "agent-demo-01"
+    ]
+  },
+  {
+    "file": "poisoned_document.txt",
+    "owner": "demo-team",
+    "classification": "INTERNAL",
+    "allowed_agents": [
+      "agent-demo-01"
+    ]
+  }
+]

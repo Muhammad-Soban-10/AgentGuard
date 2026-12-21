@@ -1,0 +1,191 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: agentguard
+      POSTGRES_USER: agentguard
+      POSTGRES_PASSWORD: agentguard
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U agentguard -d agentguard"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:6379:6379"]
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: change-me
+      MINIO_ROOT_PASSWORD: change-me-now
+    ports: ["127.0.0.1:9000:9000","127.0.0.1:9001:9001"]
+    volumes: [minio-data:/data]
+    healthcheck:
+      test: ["CMD","curl","-f","http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    # --health-enabled=true exposes /health/ready on the management port
+    # (9000 by default) so `docker compose up --wait` (and AG-T084's CI
+    # integration-profile job) can tell "process is up" apart from "the
+    # agentguard-dev realm has actually finished importing" - the second
+    # one is what every real client (including the AG-T084 OIDC
+    # integration test) actually needs.
+    command: start-dev --import-realm --health-enabled=true
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: local-admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: local-admin-change-me
+    ports: ["127.0.0.1:8080:8080"]
+    labels:
+      agentguard.dev.realm-revision: soban-login-v1
+    volumes:
+      - ./deployments/keycloak/agentguard-dev-realm.json:/opt/keycloak/data/import/agentguard-dev-realm.json:ro
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/9000; printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3; read -r status <&3; [[ $$status == *200* ]]"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+
+  fixture-server:
+    image: python:3.12-alpine
+    working_dir: /fixtures
+    command: python -m http.server 8081
+    volumes:
+      - ./fixtures:/fixtures:ro
+    ports: ["127.0.0.1:8081:8081"]
+
+  # Spec §9.2 requires traces to propagate from the API through domain
+  # services, workers and connectors. Until this service existed there was
+  # nowhere for them to go, so `configure_tracing` could only print spans to
+  # stdout. Setting OTEL_EXPORTER_OTLP_ENDPOINT (see .env.example) switches
+  # every service onto a batched OTLP exporter pointed here.
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.116.1
+    command: ["--config=/etc/otel/collector-config.yaml"]
+    volumes:
+      - ./deployments/otel/collector-config.yaml:/etc/otel/collector-config.yaml:ro
+    ports: ["127.0.0.1:4317:4317", "127.0.0.1:4318:4318"]
+
+  # Schema migration job (spec §11.4: "Database migration job and
+  # rollback/forward recovery procedure").
+  #
+  # Runs to completion before `api` starts, so a clean clone comes up with a
+  # migrated database rather than an empty one. Without this, every container
+  # started healthily and every database-backed endpoint failed on a missing
+  # table - "one-command startup" that did not actually work.
+  #
+  # It reuses the API image (which already has alembic and psycopg in its
+  # locked dependency set) and bind-mounts the migration sources read-only,
+  # so there is no second image to build or keep in step. `working_dir`
+  # matters: alembic.ini's `prepend_sys_path = .` is what puts the `app`
+  # package on the path for `database/migrations/env.py`.
+  migrate:
+    build: ./backend
+    env_file: .env
+    working_dir: /app
+    entrypoint: ["alembic", "upgrade", "head"]
+    volumes:
+      - ./alembic.ini:/app/alembic.ini:ro
+      - ./database:/app/database:ro
+    depends_on:
+      postgres: {condition: service_healthy}
+    restart: "no"
+
+  # Optional, on-demand: seeds one of every governed entity so the UI has
+  # something real to show (AG-T093). Behind a profile, so `docker compose
+  # up` ignores it; run it deliberately with:
+  #
+  #   docker compose run --rm seed
+  #
+  # It mounts the repository read-only because `scripts/seed_acceptance_
+  # environment.py` resolves `backend/` and `alembic.ini` relative to the
+  # repo root; the image's PYTHONDONTWRITEBYTECODE keeps that mount clean.
+  seed:
+    build: ./backend
+    profiles: ["seed"]
+    env_file: .env
+    working_dir: /repo
+    environment:
+      PYTHONPATH: /repo/backend
+    entrypoint: ["python", "scripts/seed_acceptance_environment.py"]
+    volumes:
+      - .:/repo:ro
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+
+  model:
+    image: ghcr.io/ggml-org/llama.cpp@sha256:2819eb6e66a3748779389ee00ad9fa3b70671db6f066fa259931b732b5e72c10
+    profiles: ["ai"]
+    volumes:
+      - ./data/models:/models:ro
+    command: ["-m", "/models/qwen2.5-0.5b-instruct-q4_k_m.gguf", "--alias", "qwen-local", "--host", "0.0.0.0", "--port", "8080", "-c", "4096", "-np", "1", "-t", "3", "--no-webui"]
+    restart: "on-failure:3"
+
+  api:
+    build: ./backend
+    environment:
+      SUPPORT_DEMO_ENABLED: 'true'
+      MODEL_BASE_URL: http://model:8080/v1
+    env_file:
+      - .env
+      - path: ./data/model.env
+        required: false
+    volumes:
+      - ./fixtures:/app/fixtures:ro
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      migrate: {condition: service_completed_successfully}
+
+  gateway:
+    build: ./gateway
+    environment:
+      LIVE_MODEL: "true"
+    env_file:
+      - .env
+      - path: ./data/model.env
+        required: false
+    ports: ["127.0.0.1:8010:8010"]
+    depends_on:
+      - api
+      - fixture-server
+
+  worker:
+    restart: on-failure
+    build: ./workers
+    env_file: .env
+    depends_on:
+      redis: {condition: service_healthy}
+
+  frontend:
+    # AG-T090: `frontend/Dockerfile`'s default (untargeted) build now
+    # produces the hardened nginx production image, which doesn't serve
+    # from a live-reloading source-mounted dev server - local Compose
+    # development still wants that, so this pins the `dev` build target
+    # explicitly (same Vite dev server on 5173 as before).
+    build:
+      context: ./frontend
+      target: dev
+    ports: ["127.0.0.1:5173:5173"]
+    depends_on:
+      - api
+      - gateway
+      - keycloak
+
+volumes:
+  postgres-data:
+  minio-data:

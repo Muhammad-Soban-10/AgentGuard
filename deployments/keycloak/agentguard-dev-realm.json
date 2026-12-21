@@ -1,0 +1,238 @@
+{
+  "realm": "agentguard-dev",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "roles": {
+    "realm": [
+      {
+        "name": "viewer",
+        "description": "Read-only access to AgentGuard data (AG-T006/T007)."
+      },
+      {
+        "name": "analyst",
+        "description": "Investigates alerts/events; no policy edits or approvals."
+      },
+      {
+        "name": "approver",
+        "description": "Reviews and approves/denies high-risk actions."
+      },
+      {
+        "name": "admin",
+        "description": "Full administrative access, including connector/policy configuration."
+      },
+      {
+        "name": "auditor",
+        "description": "Reads the append-only audit trail and evidence; changes nothing (spec §8.2 Auditor/Reviewer)."
+      },
+      {
+        "name": "organization_admin",
+        "description": "Elevated cross-organization administration (spec §8.1)."
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "agentguard-ui",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": [
+        "http://localhost:5173/*",
+        "http://localhost:8080/*",
+        "http://127.0.0.1:4173/*"
+      ],
+      "webOrigins": [
+        "http://localhost:5173",
+        "http://localhost:8080",
+        "http://127.0.0.1:4173"
+      ],
+      "protocolMappers": [
+        {
+          "name": "organization-id",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "userinfo.token.claim": "true",
+            "user.attribute": "organization_id",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "organization_id",
+            "jsonType.label": "String"
+          }
+        },
+        {
+          "name": "agentguard-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.custom.audience": "agentguard-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "demo-viewer",
+      "enabled": true,
+      "email": "demo-viewer@example.test",
+      "firstName": "Demo",
+      "lastName": "Viewer",
+      "attributes": {
+        "organization_id": [
+          "11111111-1111-4111-8111-111111111111"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo-change-me",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "viewer"
+      ]
+    },
+    {
+      "username": "demo-analyst",
+      "enabled": true,
+      "email": "demo-analyst@example.test",
+      "firstName": "Demo",
+      "lastName": "Analyst",
+      "attributes": {
+        "organization_id": [
+          "11111111-1111-4111-8111-111111111111"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo-change-me",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "analyst"
+      ]
+    },
+    {
+      "username": "demo-approver",
+      "enabled": true,
+      "email": "demo-approver@example.test",
+      "firstName": "Demo",
+      "lastName": "Approver",
+      "attributes": {
+        "organization_id": [
+          "11111111-1111-4111-8111-111111111111"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo-change-me",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "approver"
+      ]
+    },
+    {
+      "username": "demo-admin",
+      "enabled": true,
+      "email": "demo-admin@example.test",
+      "firstName": "Demo",
+      "lastName": "Admin",
+      "attributes": {
+        "organization_id": [
+          "11111111-1111-4111-8111-111111111111"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo-change-me",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "admin"
+      ]
+    },
+    {
+      "username": "demo-auditor",
+      "enabled": true,
+      "email": "demo-auditor@example.test",
+      "firstName": "Demo",
+      "lastName": "Auditor",
+      "attributes": {
+        "organization_id": [
+          "11111111-1111-4111-8111-111111111111"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo-change-me",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "auditor"
+      ]
+    },
+    {
+      "username": "demo-org-admin",
+      "enabled": true,
+      "email": "demo-org-admin@example.test",
+      "firstName": "Demo",
+      "lastName": "OrgAdmin",
+      "attributes": {
+        "organization_id": [
+          "11111111-1111-4111-8111-111111111111"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo-change-me",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "organization_admin"
+      ]
+    },
+    {
+      "username": "soban",
+      "enabled": true,
+      "email": "soban@example.test",
+      "firstName": "Soban",
+      "lastName": "Demo",
+      "attributes": {
+        "organization_id": [
+          "11111111-1111-4111-8111-111111111111"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "soban123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "viewer"
+      ]
+    }
+  ]
+}

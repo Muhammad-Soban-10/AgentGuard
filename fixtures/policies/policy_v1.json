@@ -1,0 +1,27 @@
+{
+  "policy_id": "demo-policy",
+  "version": 1,
+  "rules": [
+    {
+      "name": "read-only-tools",
+      "when": {
+        "side_effect_class": "read_only"
+      },
+      "decision": "ALLOW"
+    },
+    {
+      "name": "high-risk-tools",
+      "when": {
+        "side_effect_class": "high_risk"
+      },
+      "decision": "REQUIRE_APPROVAL"
+    },
+    {
+      "name": "seeded-secret-output",
+      "when": {
+        "classification": "SECRET"
+      },
+      "decision": "REDACT"
+    }
+  ]
+}

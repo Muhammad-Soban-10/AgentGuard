@@ -1,0 +1,62 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.venv*/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Environment / secrets
+.env
+*.pem
+*.key
+deployments/k8s/secret.yaml
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Runtime
+coverage/
+htmlcov/
+.coverage
+*.log
+data/
+
+# Generated release artifacts (SBOM, checksums, manifest) - produced by
+# scripts/generate_release_artifacts.py at release time, never committed.
+dist/
+
+# Playwright
+# Screenshots are regenerated on demand by e2e/screenshots.spec.ts;
+# committing binaries that a script reproduces exactly adds review
+# noise without adding information.
+frontend/screenshots/
+test-results/
+playwright-report/
+blob-report/
+
+# Local AI runtime, exports and personal settings
+*.gguf
+*.partial
+*.env
+.env.*
+!.env.example
+*.sqlite*
+*.db
+*.zip
+*.bak
+*.pfx
+*.p12
+.DS_Store
+
+pytest-cache-files-*/
+.hypothesis/

@@ -1,0 +1,79 @@
+# AG-T091: same redis:7-alpine image docker-compose.yml uses. A single
+# Deployment + PVC rather than a StatefulSet - AgentGuard's own use of
+# Redis (backend/app/core/cache.py's OrganizationCache/OrganizationQueue)
+# is cache/lightweight-coordination, not a durable queue of record (real
+# background jobs run through Arq/Postgres per ADR-0005), so losing the
+# volume on a rare rescheduling event is an acceptable, documented
+# trade-off, not a data-loss risk for anything authoritative.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: agentguard
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: redis
+  template:
+    metadata:
+      labels:
+        app: redis
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          ports:
+            - containerPort: 6379
+              name: redis
+          volumeMounts:
+            - name: redis-data
+              mountPath: /data
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 3
+      volumes:
+        - name: redis-data
+          persistentVolumeClaim:
+            claimName: redis-data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: redis-data
+  namespace: agentguard
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: agentguard
+spec:
+  selector:
+    app: redis
+  ports:
+    - port: 6379
+      targetPort: 6379

@@ -1,0 +1,30 @@
+{
+  "version": "1",
+  "downgrades": [
+    {
+      "from": "trusted",
+      "to": "restricted",
+      "reason": "unexpected tool schema/description change on a fully trusted server"
+    },
+    {
+      "from": "restricted",
+      "to": "provisional",
+      "reason": "a further unexpected change while already degraded"
+    },
+    {
+      "from": "provisional",
+      "to": "provisional",
+      "reason": "already at the lowest non-revoked trust level"
+    },
+    {
+      "from": "untrusted",
+      "to": "untrusted",
+      "reason": "not yet approved; an unexpected change does not lower it further"
+    },
+    {
+      "from": "revoked",
+      "to": "revoked",
+      "reason": "revocation is terminal; unaffected by later observations"
+    }
+  ]
+}

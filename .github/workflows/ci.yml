@@ -1,0 +1,319 @@
+name: Full CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  structure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/check_structure.py
+
+  python-quality:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [backend, gateway, workers]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install redis-server (backend's AG-T009 cache/queue isolation tests spawn a real one)
+        if: matrix.service == 'backend'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends redis-server
+      - name: Start postgres (backend's AG-T087 performance-benchmark tests need a real one; they
+          skip gracefully here if this step is ever removed, same posture as tests/integration/'s
+          Postgres-backed tests)
+        if: matrix.service == 'backend'
+        run: cp .env.example .env && docker compose up -d --wait postgres
+      - run: pip install -r requirements-dev.txt -r ${{ matrix.service }}/requirements.txt
+      - name: Lint (ruff)
+        run: ruff check ${{ matrix.service }}
+      - name: Format check (ruff)
+        run: ruff format --check ${{ matrix.service }}
+      - name: Type check (mypy)
+        run: mypy ${{ matrix.service }}
+      - name: Tests (pytest)
+        working-directory: ${{ matrix.service }}
+        run: pytest -q
+
+  migrations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt -r backend/requirements.txt
+      - name: Lint (ruff)
+        run: ruff check database/migrations/env.py tests/integration/test_migrations.py tests/integration/test_compose_stack.py
+      - name: Format check (ruff)
+        run: ruff format --check database/migrations/env.py tests/integration/test_migrations.py tests/integration/test_compose_stack.py
+      - name: Type check (mypy)
+        run: mypy database/migrations/env.py tests/integration/test_migrations.py tests/integration/test_compose_stack.py
+      - name: Migration tests (empty + populated upgrade/downgrade)
+        run: pytest -q tests/integration/test_migrations.py tests/integration/test_compose_stack.py
+
+  observability:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt -r backend/requirements.txt -r workers/requirements.txt
+      - name: Lint (ruff)
+        run: ruff check tests/integration/test_observability_trace.py
+      - name: Format check (ruff)
+        run: ruff format --check tests/integration/test_observability_trace.py
+      - name: Type check (mypy)
+        run: mypy tests/integration/test_observability_trace.py
+      - name: Trace fixture test (API -> worker span propagation)
+        run: pytest -q tests/integration/test_observability_trace.py
+
+  gateway-trace-propagation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt -r backend/requirements.txt -r gateway/requirements.txt -r workers/requirements.txt
+      - name: Lint (ruff)
+        run: ruff check tests/integration/test_gateway_trace_propagation.py
+      - name: Format check (ruff)
+        run: ruff format --check tests/integration/test_gateway_trace_propagation.py
+      - name: Type check (mypy)
+        run: mypy tests/integration/test_gateway_trace_propagation.py
+      - name: Trace fixture test (gateway -> API -> worker -> evidence)
+        run: pytest -q tests/integration/test_gateway_trace_propagation.py
+
+  gateway-recovery:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt -r backend/requirements.txt -r gateway/requirements.txt -r workers/requirements.txt
+      - name: Lint (ruff)
+        run: ruff check tests/integration/test_gateway_recovery.py scripts/bench_gateway_proxy.py
+      - name: Format check (ruff)
+        run: ruff format --check tests/integration/test_gateway_recovery.py scripts/bench_gateway_proxy.py
+      - name: Type check (mypy)
+        run: mypy tests/integration/test_gateway_recovery.py scripts/bench_gateway_proxy.py
+      - name: Outbox survives a simulated process restart
+        run: pytest -q tests/integration/test_gateway_recovery.py
+
+  integration-profile:
+    # AG-T084: the fixture suite pieces that need a genuinely running
+    # dependency, not an in-process fake - real PostgreSQL 16 (not
+    # test_migrations.py's throwaway SQLite), a real S3-protocol HTTP
+    # server standing in for MinIO (test_object_storage_real_server.py -
+    # see that file's own docstring for why it isn't literal MinIO), and a
+    # real Keycloak with the agentguard-dev realm imported
+    # (test_keycloak_oidc.py). Redis is already exercised as a real
+    # service in the `python-quality` job above; docker-compose.yml is the
+    # single source of truth for how each of these is configured, so this
+    # job starts the real services through it rather than duplicating
+    # their configuration as inline GitHub Actions `services:` entries -
+    # keycloak's realm-import volume mount in particular has no clean
+    # `services:` equivalent.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Start postgres, minio and keycloak (docker compose)
+        run: cp .env.example .env && docker compose up -d --wait postgres minio keycloak
+      - run: pip install -r requirements-dev.txt -r backend/requirements.txt
+      - name: Lint (ruff)
+        run: ruff check tests/integration/test_postgres_integration.py tests/integration/test_object_storage_real_server.py tests/integration/test_keycloak_oidc.py tests/integration/test_organization_isolation_postgres.py tests/integration/test_fault_injection.py tests/integration/test_backup_restore.py scripts/backup_object_store.py scripts/restore_object_store.py tests/integration/test_seed_acceptance_environment.py scripts/seed_acceptance_environment.py tests/integration/test_rag_provenance_evidence_demo.py tests/integration/test_final_acceptance_checklist.py
+      - name: Format check (ruff)
+        run: ruff format --check tests/integration/test_postgres_integration.py tests/integration/test_object_storage_real_server.py tests/integration/test_keycloak_oidc.py tests/integration/test_organization_isolation_postgres.py tests/integration/test_fault_injection.py tests/integration/test_backup_restore.py scripts/backup_object_store.py scripts/restore_object_store.py tests/integration/test_seed_acceptance_environment.py scripts/seed_acceptance_environment.py tests/integration/test_rag_provenance_evidence_demo.py tests/integration/test_final_acceptance_checklist.py
+      - name: Type check (mypy)
+        run: mypy tests/integration/test_postgres_integration.py tests/integration/test_object_storage_real_server.py tests/integration/test_keycloak_oidc.py tests/integration/test_organization_isolation_postgres.py tests/integration/test_fault_injection.py tests/integration/test_backup_restore.py scripts/backup_object_store.py scripts/restore_object_store.py tests/integration/test_seed_acceptance_environment.py scripts/seed_acceptance_environment.py tests/integration/test_rag_provenance_evidence_demo.py tests/integration/test_final_acceptance_checklist.py
+      - name: Real Postgres / object-storage / OIDC integration tests
+        run: pytest -q tests/integration/test_postgres_integration.py tests/integration/test_object_storage_real_server.py tests/integration/test_keycloak_oidc.py tests/integration/test_organization_isolation_postgres.py tests/integration/test_fault_injection.py tests/integration/test_backup_restore.py tests/integration/test_seed_acceptance_environment.py tests/integration/test_rag_provenance_evidence_demo.py tests/integration/test_final_acceptance_checklist.py
+      - name: Stop services
+        if: always()
+        run: docker compose down -v
+
+  k8s-manifests:
+    # AG-T091: no kubectl/kind/k3s/minikube/kubeconform/kubeval/helm is
+    # installed here either, same posture as the sandbox this was
+    # developed in - deployments/k8s/validate_manifests.py substitutes
+    # real validation against the official Kubernetes JSON Schemas fetched
+    # from GitHub, plus a Settings-field-coverage cross-check against
+    # backend/gateway/workers' real config classes.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt -r backend/requirements.txt -r gateway/requirements.txt -r workers/requirements.txt
+      - name: Lint (ruff)
+        run: ruff check deployments/k8s/validate_manifests.py
+      - name: Format check (ruff)
+        run: ruff format --check deployments/k8s/validate_manifests.py
+      - name: Type check (mypy)
+        run: mypy deployments/k8s/validate_manifests.py
+      - name: Validate manifests (real k8s JSON Schemas + Settings-field coverage)
+        run: python deployments/k8s/validate_manifests.py
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          # 22.12.0 is the floor `package-lock.json`'s own rolldown bindings
+          # declare; below it npm silently skips them (see frontend/Dockerfile).
+          node-version: "22.12.0"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      # `npm ci` (not `npm install`): it installs exactly what the lockfile
+      # pins and fails if package.json and the lockfile disagree, which is
+      # what §7.3's "lock all dependencies with reproducible files" means in
+      # a pipeline.
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test
+      - run: npm run build
+
+  # §11.2: "Critical Playwright workflows". Also the verification method
+  # FR-043 (mandatory UI states) and NFR-008 (accessibility audit) name.
+  frontend-e2e:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.12.0"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Playwright (UI states, accessibility audit, responsive layout)
+        run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: frontend/playwright-report/
+          retention-days: 7
+
+  # §11.2: "Dependency, secret and container-image scanning."
+  supply-chain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - name: Dependency audit (pip-audit, locked Python dependencies)
+        run: |
+          for lock in backend gateway workers; do
+            echo "::group::$lock"
+            pip-audit --strict --requirement "$lock/requirements-lock.txt"
+            echo "::endgroup::"
+          done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.12.0"
+      - name: Dependency audit (npm)
+        working-directory: frontend
+        # High and critical only: a moderate advisory in a build-time-only
+        # dependency should not block a security fix from shipping, and it is
+        # still reported in the log for triage.
+        run: npm audit --audit-level=high
+      - name: Secret scan (detect-secrets)
+        run: |
+          detect-secrets scan \
+            --exclude-files '(^|/)(node_modules|dist|\.git|htmlcov)/' \
+            --exclude-files 'package-lock\.json$' \
+            > .secrets.scan.json
+          python - <<'PY'
+          import json, sys
+          results = json.load(open(".secrets.scan.json"))["results"]
+          if results:
+              for path, findings in results.items():
+                  for finding in findings:
+                      print(f"::error file={path},line={finding['line_number']}::"
+                            f"possible {finding['type']}")
+              sys.exit(1)
+          print("no secrets detected")
+          PY
+
+  # §11.2: "Container build and smoke test before release tagging." Building
+  # every image in CI is also what makes the image scan below meaningful -
+  # scanning a Dockerfile is not the same as scanning what it produces.
+  containers:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [backend, gateway, workers, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t "agentguard/${{ matrix.service }}:ci" "./${{ matrix.service }}"
+      - name: Smoke test (the image starts and reports healthy)
+        if: matrix.service != 'workers'
+        run: bash ./scripts/smoke_test_image.sh "agentguard/${{ matrix.service }}:ci" "${{ matrix.service }}"
+      - name: Image vulnerability scan (Trivy)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: agentguard/${{ matrix.service }}:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+  # §11.2: "OpenAPI and schema compatibility checks." The exported contract
+  # in docs/handover/ is what integrators build against, so it drifting from
+  # the running application is a broken promise, not a stale file.
+  api-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt -r backend/requirements.txt -r gateway/requirements.txt
+      - name: OpenAPI export is current and backward compatible
+        run: python scripts/check_openapi_contract.py
+
+  # §11.5 / §12.5: "Release artifacts include SBOM, checksums, configuration
+  # reference and known limitations."
+  release-artifacts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/generate_release_artifacts.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-artifacts
+          path: dist/release/
+          retention-days: 30

@@ -1,0 +1,27 @@
+{
+  "version": "1",
+  "policies": {
+    "demo-policy": [
+      {
+        "case_id": "read_only_tool_is_allowed",
+        "facts": {"side_effect_class": "read_only"},
+        "expected_decision": "allow"
+      },
+      {
+        "case_id": "high_risk_tool_requires_approval",
+        "facts": {"side_effect_class": "high_risk"},
+        "expected_decision": "require_approval"
+      },
+      {
+        "case_id": "secret_output_is_redacted",
+        "facts": {"classification": "SECRET"},
+        "expected_decision": "redact"
+      },
+      {
+        "case_id": "unmatched_facts_fall_back_to_default_allow",
+        "facts": {"side_effect_class": "write"},
+        "expected_decision": "allow"
+      }
+    ]
+  }
+}

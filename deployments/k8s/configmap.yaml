@@ -1,0 +1,41 @@
+# AG-T091: non-secret application configuration shared across services.
+# Mirrors .env.example's non-secret keys - same source of truth as
+# docker-compose.yml, just for a cluster instead of a single Docker host.
+# Service hostnames (postgres/redis/minio/keycloak/api/gateway) resolve the
+# same way here as they do as docker-compose network aliases: each is a
+# same-namespace Kubernetes Service name, so no URLs needed to change.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agentguard-config
+  namespace: agentguard
+data:
+  APP_ENV: "production"
+  APP_NAME: "AgentGuard"
+  API_V1_PREFIX: "/api/v1"
+  LOG_LEVEL: "INFO"
+
+  DATABASE_URL: "postgresql+psycopg://agentguard:agentguard@postgres:5432/agentguard"
+  REDIS_URL: "redis://redis:6379/0"
+
+  OBJECT_STORE_ENDPOINT: "http://minio:9000"
+  OBJECT_STORE_BUCKET: "agentguard-evidence"
+
+  OIDC_ISSUER_URL: "http://keycloak:8080/realms/agentguard-dev"
+  OIDC_CLIENT_ID: "agentguard-ui"
+  OIDC_API_AUDIENCE: "agentguard-api"
+
+  API_BASE_URL: "http://api:8000"
+  GATEWAY_PORT: "8010"
+  GATEWAY_MAX_BODY_BYTES: "1048576"
+  GATEWAY_STREAM_BUFFER_BYTES: "262144"
+
+  HIGH_RISK_ACTIONS_ENABLED: "false"
+  SANDBOX_ACTIONS_ENABLED: "true"
+  FAIL_CLOSED_HIGH_RISK: "true"
+
+  FIXTURE_RAG_BASE_URL: "http://fixture-server:8081"
+  FIXTURE_MCP_BASE_URL: "http://fixture-server:8081"
+
+  EVIDENCE_RETENTION_DAYS: "90"
+  EXPORT_RETENTION_HOURS: "24"

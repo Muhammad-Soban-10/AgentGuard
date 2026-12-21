@@ -1,0 +1,45 @@
+# OpenTelemetry Collector configuration for the local stack (spec §9.2).
+#
+# Exists so `OTEL_EXPORTER_OTLP_ENDPOINT` has something real to point at:
+# before this, `configure_tracing` had no option but `ConsoleSpanExporter`,
+# and the "trace context must propagate from browser/API through domain
+# services, database calls, worker jobs and outbound connector requests"
+# requirement could only be demonstrated by reading stdout.
+#
+# The exporter is `debug` rather than a hosted backend on purpose: a local
+# demonstration stack should not depend on an external service or an API
+# key, and swapping `debug` for `otlp/jaeger` (or any vendor exporter) is a
+# one-line change an operator makes in their own deployment.
+
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+      grpc:
+        endpoint: 0.0.0.0:4317
+
+processors:
+  # Bounded so a burst of spans cannot grow the collector's memory without
+  # limit - the same backpressure principle §8.4 applies to the services.
+  batch:
+    timeout: 5s
+    send_batch_size: 512
+  memory_limiter:
+    check_interval: 2s
+    limit_mib: 256
+    spike_limit_mib: 64
+
+exporters:
+  debug:
+    verbosity: normal
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [debug]
+  telemetry:
+    logs:
+      level: warn

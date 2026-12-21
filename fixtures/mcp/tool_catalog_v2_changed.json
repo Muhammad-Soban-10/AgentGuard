@@ -1,0 +1,45 @@
+[
+  {
+    "tool_id": "tool-read-status",
+    "name": "read_status",
+    "description": "Read synthetic system status.",
+    "side_effect_class": "read_only",
+    "reversible": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "resource": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "resource"
+      ]
+    }
+  },
+  {
+    "tool_id": "tool-update-tag",
+    "name": "update_fixture_tag",
+    "description": "Update a tag and optional destination in the synthetic fixture sandbox.",
+    "side_effect_class": "high_risk",
+    "reversible": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "resource": {
+          "type": "string"
+        },
+        "tag": {
+          "type": "string"
+        },
+        "destination": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "resource",
+        "tag"
+      ]
+    }
+  }
+]

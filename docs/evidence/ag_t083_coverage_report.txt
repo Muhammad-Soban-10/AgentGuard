@@ -1,0 +1,82 @@
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 22%]
+........................................................................ [ 30%]
+........................................................................ [ 37%]
+........................................................................ [ 45%]
+........................................................................ [ 52%]
+........................................................................ [ 60%]
+........................................................................ [ 67%]
+........................................................................ [ 75%]
+........................................................................ [ 82%]
+........................................................................ [ 90%]
+........................................................................ [ 97%]
+.....................                                                    [100%]
+=============================== warnings summary ===============================
+../../../../tmp/agentguard-venv312/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /tmp/agentguard-venv312/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+../../../../tmp/agentguard-venv312/lib/python3.12/site-packages/starlette/testclient.py:53
+  /tmp/agentguard-venv312/lib/python3.12/site-packages/starlette/testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+---------- coverage: platform linux, python 3.12.3-final-0 -----------
+Name                                                  Stmts   Miss  Cover   Missing
+-----------------------------------------------------------------------------------
+app/domain/mcp_trust/__init__.py                          0      0   100%
+app/domain/mcp_trust/fingerprint.py                      11      0   100%
+app/domain/mcp_trust/models.py                           15      0   100%
+app/domain/mcp_trust/transitions.py                      12      0   100%
+app/domain/memory_security/__init__.py                    0      0   100%
+app/domain/memory_security/contamination.py              18      0   100%
+app/domain/memory_security/content_hash.py                5      0   100%
+app/domain/memory_security/enums.py                      10      0   100%
+app/domain/memory_security/isolation.py                   7      0   100%
+app/domain/memory_security/models.py                     52      1    98%   49
+app/domain/notifications/__init__.py                      0      0   100%
+app/domain/notifications/adapter.py                      26      0   100%
+app/domain/notifications/enums.py                         8      0   100%
+app/domain/notifications/models.py                       40      1    98%   33
+app/domain/notifications/retry_policy.py                 11      0   100%
+app/domain/output_validation/__init__.py                  0      0   100%
+app/domain/output_validation/destination_policy.py       19      0   100%
+app/domain/output_validation/dlp_scan.py                 29      0   100%
+app/domain/output_validation/effect_verification.py      21      0   100%
+app/domain/output_validation/enums.py                    13      0   100%
+app/domain/output_validation/models.py                   19      0   100%
+app/domain/output_validation/schema_check.py             42      0   100%
+app/domain/policy_admin/__init__.py                       0      0   100%
+app/domain/policy_admin/enums.py                         12      0   100%
+app/domain/policy_admin/models.py                        31      1    97%   34
+app/domain/policy_admin/rule_dsl.py                     120      0   100%
+app/domain/prompt_defense/__init__.py                     0      0   100%
+app/domain/prompt_defense/classifier.py                  38      0   100%
+app/domain/prompt_defense/conflict_resolution.py         54      0   100%
+app/domain/prompt_defense/injection_detection.py         34      0   100%
+app/domain/prompt_defense/segmentation.py                38      0   100%
+app/domain/prompt_defense/transform.py                   47      0   100%
+app/domain/prompt_defense/trust_zones.py                 27      0   100%
+app/domain/tool_authorization/__init__.py                 0      0   100%
+app/domain/tool_authorization/canonical_request.py       22      0   100%
+app/domain/tool_authorization/classification.py          38      0   100%
+app/domain/tool_authorization/enums.py                   23      0   100%
+app/domain/tool_authorization/models.py                  37      0   100%
+app/domain/tool_authorization/obligations.py             13      0   100%
+app/domain/tool_authorization/policy_engine.py           34      0   100%
+app/domain/tool_authorization/reason_codes.py            14      0   100%
+app/domain/tool_authorization/token_validation.py        11      0   100%
+app/policies/prompt_defense/__init__.py                   0      0   100%
+app/policies/prompt_defense/injection_rules.py           61      0   100%
+app/services/mcp_trust_service.py                        45      0   100%
+app/services/memory_security_service.py                  50      0   100%
+app/services/notification_service.py                     65      0   100%
+app/services/output_validation_service.py                23      0   100%
+app/services/policy_admin_service.py                     83      1    99%   69
+app/services/tool_authorization_service.py               62      0   100%
+-----------------------------------------------------------------------------------
+TOTAL                                                  1340      4    99%
+
+957 passed, 2 warnings in 27.55s
