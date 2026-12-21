@@ -11,8 +11,8 @@ jobs:
   structure:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: python scripts/check_structure.py
@@ -23,8 +23,8 @@ jobs:
       matrix:
         service: [backend, gateway, workers]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Install redis-server (backend's AG-T009 cache/queue isolation tests spawn a real one)
@@ -49,8 +49,8 @@ jobs:
   migrations:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt -r backend/requirements.txt
@@ -66,8 +66,8 @@ jobs:
   observability:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt -r backend/requirements.txt -r workers/requirements.txt
@@ -83,8 +83,8 @@ jobs:
   gateway-trace-propagation:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt -r backend/requirements.txt -r gateway/requirements.txt -r workers/requirements.txt
@@ -100,8 +100,8 @@ jobs:
   gateway-recovery:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt -r backend/requirements.txt -r gateway/requirements.txt -r workers/requirements.txt
@@ -130,8 +130,8 @@ jobs:
     # `services:` equivalent.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Start postgres, minio and keycloak (docker compose)
@@ -158,8 +158,8 @@ jobs:
     # backend/gateway/workers' real config classes.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt -r backend/requirements.txt -r gateway/requirements.txt -r workers/requirements.txt
@@ -178,8 +178,8 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           # 22.12.0 is the floor `package-lock.json`'s own rolldown bindings
           # declare; below it npm silently skips them (see frontend/Dockerfile).
@@ -204,8 +204,8 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "22.12.0"
           cache: npm
@@ -215,7 +215,7 @@ jobs:
       - run: npm run build
       - name: Playwright (UI states, accessibility audit, responsive layout)
         run: npx playwright test
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
@@ -226,8 +226,8 @@ jobs:
   supply-chain:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt
@@ -238,7 +238,7 @@ jobs:
             pip-audit --strict --requirement "$lock/requirements-lock.txt"
             echo "::endgroup::"
           done
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22.12.0"
       - name: Dependency audit (npm)
@@ -274,7 +274,7 @@ jobs:
       matrix:
         service: [backend, gateway, workers, frontend]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build image
         run: docker build -t "agentguard/${{ matrix.service }}:ci" "./${{ matrix.service }}"
       - name: Smoke test (the image starts and reports healthy)
@@ -294,8 +294,8 @@ jobs:
   api-contract:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt -r backend/requirements.txt -r gateway/requirements.txt
@@ -307,12 +307,12 @@ jobs:
   release-artifacts:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: python scripts/generate_release_artifacts.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release-artifacts
           path: dist/release/
